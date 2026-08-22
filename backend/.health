@@ -1,0 +1,15 @@
+#!/bin/sh
+# Health check script for the Laundry Buddy backend.
+# Exits 0 when the service reports healthy, 1 otherwise.
+# Usage: ./.health   (or inside Docker: HEALTHCHECK CMD ./.health)
+
+PORT="${PORT:-3000}"
+URL="http://localhost:${PORT}/health"
+
+node -e "
+  require('http')
+    .get('${URL}', (res) => process.exit(res.statusCode === 200 ? 0 : 1))
+    .on('error', () => process.exit(1));
+" || exit 1
+
+exit 0
